@@ -1,0 +1,18 @@
+{
+  "name": "findfolio",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "validate": "node scripts/collection-cli.js validate",
+    "generate": "node scripts/collection-cli.js generate",
+    "build": "node scripts/collection-cli.js build",
+    "build:fixture": "node scripts/collection-cli.js build:fixture",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "mdast-util-from-markdown": "^2.1.0"
+  }
+}
