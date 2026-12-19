@@ -4,6 +4,7 @@ import { cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/pr
 import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { siteAssets } from '../scripts/site-assets.js';
 
 async function createProject(t) {
   const root = new URL('../', import.meta.url);
@@ -59,10 +60,17 @@ test('the CLI generates repeatable data and preserves the last artifact on error
 
 test('build uses the current Markdown, isolates fixtures and preserves output on invalid input', async (t) => {
   const { project, readme, run } = await createProject(t);
-  const styles = new URL('../site/', import.meta.url);
-  await cp(styles, join(project, 'site'), { recursive: true });
+  const root = new URL('../', import.meta.url);
+  for (const dir of ['site', 'assets']) {
+    await cp(new URL(`${dir}/`, root), join(project, dir), { recursive: true });
+  }
   await cp(new URL('fixtures/', import.meta.url), join(project, 'test', 'fixtures'), { recursive: true });
-  const output = (name, directory = 'dist') => readFile(join(project, directory, name), 'utf8');
+  const output = (name, directory = 'dist', encoding = 'utf8') => readFile(join(project, directory, name), encoding);
+  const verify = expectedStatus => {
+    const result = spawnSync(process.execPath, [join(project, 'scripts', 'verify-site.js')], { encoding: 'utf8', cwd: project });
+    assert.ifError(result.error);
+    assert.equal(result.status, expectedStatus, result.stderr);
+  };
 
   await writeFile(readme, '## Collection\n');
   assert.equal(run('build').status, 0);
@@ -73,14 +81,16 @@ test('build uses the current Markdown, isolates fixtures and preserves output on
   await writeFile(readme, source);
   const build = run('build');
   assert.equal(build.status, 0, build.stderr);
-  const files = ['collection.js', 'index.html', 'resources.json', 'style.css'];
-  const snapshot = () => Promise.all(files.map(name => output(name)));
+  const files = ['index.html', 'resources.json', ...Object.keys(siteAssets)];
+  const snapshot = () => Promise.all(files.map(name => output(name, 'dist', null)));
   const expected = await snapshot();
-  assert.equal(expected[0], await readFile(new URL('collection.js', styles), 'utf8'));
-  assert.match(expected[1], /1 resource<\/span>/);
-  assert.match(expected[1], /href="https:\/\/new\.example\/">New entry/);
-  assert.deepEqual(JSON.parse(expected[2]), [{ title: 'New entry', url: 'https://new.example/' }]);
-  assert.equal(expected[3], await readFile(new URL('style.css', styles), 'utf8'));
+  assert.match(expected[0].toString(), /1 find<\/p>/);
+  assert.match(expected[0].toString(), /href="https:\/\/new\.example\/">New entry/);
+  assert.deepEqual(JSON.parse(expected[1]), [{ title: 'New entry', url: 'https://new.example/' }]);
+  for (const [name, path] of Object.entries(siteAssets)) {
+    assert.deepEqual(await output(name, 'dist', null), await readFile(new URL(path, root)));
+  }
+  verify(0);
   assert.equal(run('build').status, 0);
   assert.deepEqual(await snapshot(), expected);
 
@@ -88,8 +98,9 @@ test('build uses the current Markdown, isolates fixtures and preserves output on
   assert.equal(preview.status, 0, preview.stderr);
   assert.match(await output('index.html', 'preview'), /YourDynamicDashboard/);
   assert.equal(JSON.parse(await output('resources.json', 'preview')).length, 6);
-  assert.equal(await output('collection.js', 'preview'), expected[0]);
-  assert.equal(await output('style.css', 'preview'), expected[3]);
+  for (const name of Object.keys(siteAssets)) {
+    assert.deepEqual(await output(name, 'preview', null), await output(name, 'dist', null));
+  }
   assert.equal(await readFile(readme, 'utf8'), source);
   assert.deepEqual(await snapshot(), expected);
 
@@ -98,5 +109,7 @@ test('build uses the current Markdown, isolates fixtures and preserves output on
   assert.equal(invalid.status, 1);
   assert.match(invalid.stderr, /README\.md:3:1:/);
   assert.deepEqual(await snapshot(), expected);
-  assert.deepEqual((await readdir(join(project, 'dist'))).sort(), files);
+  verify(0);
+  await writeFile(join(project, 'dist', 'assets', 'unexpected.txt'), 'fixture');
+  verify(1);
 });

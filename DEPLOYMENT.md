@@ -1,8 +1,8 @@
 # Findfolio deployment
 
-## Phase 5.1 status
+## Deployment status
 
-The [Findfolio Pages workflow](.github/workflows/pages.yml) is ready for review. The root README contains the 14 owner-approved resources for the first publication.
+The root README contains the 14 owner-approved resources. The [Findfolio Pages workflow](.github/workflows/pages.yml) includes the redesign’s static assets. The redesign is pending owner approval for publication.
 
 The expected project URL is `https://xtditom.github.io/findfolio/`. The planned custom domain is `https://finds.ditom.me/`. Use the URL reported by the finished Pages deployment as the authoritative live address. Both address layouts use the same build because the stylesheet and script are relative to `index.html`. [GitHub Pages URL conventions](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#types-of-github-pages-sites)
 
@@ -17,7 +17,7 @@ The expected project URL is `https://xtditom.github.io/findfolio/`. The planned 
 
 The workflow runs on GitHub-hosted Ubuntu 24.04 with Node.js 24. Official actions are pinned to full commit SHAs. The build job has only `contents: read`. The deploy job, which does not check out or build source, has only `pages: write` and `id-token: write`. Both artifact upload and deployment require a push or a manual run on the current default branch. Runs sharing the same ref are serialized, and a running deployment is allowed to finish. If the default branch is renamed, update the push and pull request branch filters and the environment branch rule. [Custom Pages workflows and deployment permissions](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)
 
-The Pages artifact is the checked `dist/` directory. It must contain exactly four regular files, `index.html`, `style.css`, `collection.js` and `resources.json`. The production build reads only the collection section of the root README. The optional fixture command writes separately to `preview/`. Fixture Markdown, tests, dependencies, source files and other development artifacts are excluded from the website artifact. The generated JSON is public alongside the HTML, so keep private content out of the collection.
+The Pages artifact is the checked `dist/` directory. Run `node scripts/verify-site.js` to check the exact payload, including the favicon, the two local fonts and their licenses in `dist/assets/`. The checker uses the same static asset list as the build. The production build reads only the collection section of the root README. The optional fixture command writes separately to `preview/`. Fixture Markdown, tests, dependencies, source files and other development artifacts are excluded from the website artifact. The generated JSON is public alongside the HTML, so keep private content out of the collection.
 
 ## First publication after owner approval
 
@@ -52,4 +52,4 @@ Leave the site on its project URL until the owner approves using `finds.ditom.me
 - A temporary source copy started without `node_modules`, `dist/` or `preview/`. A clean offline `npm ci` installed all 35 locked packages on Windows with Node.js 24.22.3 and npm 11.19.1. README validation, all 21 tests and the production build passed. The build produced exactly the four expected files, and `resources.json` contained an empty array.
 - Actionlint 1.7.12 accepted the workflow. A local check of both deployment conditions accepted default-branch pushes and manual runs, and rejected pull requests, tags and other branch refs. The artifact check accepted the normal build and rejected an extra development directory in a separate copy.
 - Edge 159.0.4402.55 loaded the generated site on a loopback static server at both `/findfolio/` and `/`. The current empty build and a separate one-entry build passed. The latter loaded the stylesheet and script at both paths and successfully searched and reset. Development paths returned 404 in the local simulation.
-- The GitHub-hosted workflow, a live Pages deployment, environment enforcement, DNS and HTTPS provisioning remain unverified. The first approved deployment is the integration check for those services.
+- The redesign passed the local production artifact check and browser checks at a simulated project subpath. The updated workflow and redesign have not been run on GitHub Pages.

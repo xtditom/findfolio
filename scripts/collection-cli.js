@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { parseCollection } from './collection.js';
 import { renderSite } from './site.js';
+import { siteAssets } from './site-assets.js';
 
 const root = new URL('../', import.meta.url);
 
@@ -31,13 +32,13 @@ async function main() {
 
   const files = { 'resources.json': `${JSON.stringify(resources, null, 2)}\n` };
   if (command !== 'generate') {
-    files['style.css'] = await readFile(new URL('site/style.css', root), 'utf8');
-    files['collection.js'] = await readFile(new URL('site/collection.js', root), 'utf8');
+    for (const [name, path] of Object.entries(siteAssets)) {
+      files[name] = await readFile(new URL(path, root));
+    }
     files['index.html'] = renderSite(resources);
   }
 
   const outputDirectory = new URL(directory, root);
-  await mkdir(outputDirectory, { recursive: true });
   for (const [name, content] of Object.entries(files)) {
     await writeArtifact(outputDirectory, name, content);
   }
@@ -45,10 +46,13 @@ async function main() {
 }
 
 async function writeArtifact(outputDirectory, name, content) {
-  const temporary = new URL(`.${name}-${randomUUID()}.tmp`, outputDirectory);
+  const target = new URL(name, outputDirectory);
+  const directory = new URL('./', target);
+  const temporary = new URL(`.${name.split('/').at(-1)}-${randomUUID()}.tmp`, directory);
+  await mkdir(directory, { recursive: true });
   try {
     await writeFile(temporary, content, { encoding: 'utf8', flag: 'wx' });
-    await rename(temporary, new URL(name, outputDirectory));
+    await rename(temporary, target);
   } finally {
     await rm(temporary, { force: true });
   }

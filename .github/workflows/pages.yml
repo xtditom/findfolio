@@ -45,17 +45,7 @@ jobs:
         run: npm run build
 
       - name: Verify production files
-        run: |
-          node --input-type=module <<'NODE'
-          import assert from 'node:assert/strict';
-          import { readdirSync } from 'node:fs';
-
-          const files = readdirSync('dist', { withFileTypes: true });
-          assert.ok(files.every(file => file.isFile()), 'Expected only regular files in dist');
-          assert.deepEqual(files.map(file => file.name).sort(), [
-            'collection.js', 'index.html', 'resources.json', 'style.css',
-          ]);
-          NODE
+        run: node scripts/verify-site.js
 
       - name: Upload the Pages artifact
         if: >-

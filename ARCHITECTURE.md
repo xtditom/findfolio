@@ -10,7 +10,7 @@
 
 ## Entry format
 
-Use one top-level `## Collection` heading. The collection ends at the next top-level heading of level 1 or 2, or at the end of the file. List entries in the order they should first appear. Remove `The collection is empty for now.` when adding the first entry.
+Use one top-level `## Collection` heading. The collection ends at the next top-level heading of level 1 or 2, or at the end of the file. Append new finds to the end of the collection. The bookshelf and catalogue show the last entries first by default, and `resources.json` keeps README order. Remove `The collection is empty for now.` when adding the first entry.
 
 Each resource starts with `### [Title](https://colors.example/atlas)`. Use a single inline Markdown link with a plain-text title and an absolute `https://` or `http://` URL. Both the title and the URL come from this heading.
 
@@ -56,7 +56,7 @@ Open `dist/index.html` directly in a browser to view the collection. The separat
 | --- | --- | --- |
 | `npm run validate` | `README.md` | Checks the collection without writing output. |
 | `npm run generate` | `README.md` | Updates only `dist/resources.json`. Run the full build to refresh the page. |
-| `npm run build` | `README.md` | Writes `index.html`, `style.css`, `collection.js` and `resources.json` to `dist/`. |
+| `npm run build` | `README.md` | Writes the HTML, JSON and local site assets to `dist/`. |
 | `npm run build:fixture` | `test/fixtures/collection.md` | Writes the same files to `preview/` with three GitHub repositories and three fictional entries. |
 
 Every command validates its input before writing anything. Validation errors include the file, line and column, set exit status 1 and leave the last build intact. No command edits the source or visits resource URLs. Both output directories are ignored by Git.
@@ -68,29 +68,27 @@ Every command validates its input before writing anything. Validation errors inc
 - Duplicate detection uses the serialized form of Node's parsed URL while JSON keeps the Markdown link destination. For example, host casing and default port spelling do not distinguish entries. Different query strings and fragments remain distinct. URLs must use HTTP or HTTPS with an explicit host and no embedded credentials. [Node.js URL documentation](https://nodejs.org/api/url.html#urlhref)
 - The CLI prepares all output before writing. Each file is written to a temporary sibling and renamed into place. This protects individual files. An interrupted multi-file update can leave a mix of versions, so rerun the full build after an I/O error.
 
-### Phase 3 website
+### Bookshelf and catalogue
 
-`scripts/site.js` renders a complete HTML document at build time from the parsed Markdown. All entries, notes and links work without JavaScript. The byline links to the repository owner, and the footer links to the collection on GitHub.
+`scripts/site.js` renders the supplied redesign from parsed Markdown. The masthead and horizontal bookshelf sit above the catalogue, which places the title, notes and metadata in three columns on desktop, two on tablet and one on narrow screens. The bookshelf repeats the reference’s spine-height pattern. Binding colors are assigned by the first appearance of each category in the README, and category chips are ordered by count. Spine links use title-based fragments, with numeric suffixes for collisions. Renaming a title can change its fragment.
 
-The header, collection and footer share a maximum content width of 72 rem (1,152 CSS pixels at the default font size). The collection uses a single column below 60 rem and two equal columns at wider widths. The column gap grows from about 86 CSS pixels at the default breakpoint to 128 CSS pixels on wide screens. The grid fills each row from left to right in README order, which also determines keyboard navigation. Paired dividers align below the longer entry in each row.
-
-Each resource starts with a bold, left-aligned title link with a muted underline, followed by any personal notes. A muted line below the notes shows the host, available metadata and comma-separated tags. Dots mark the breaks between fields. The page follows the system color preference, and titles and metadata wrap within their columns.
-
-An ordered list keeps the README sequence. When an entry has only a title and URL, the destination host is the only supporting field. A definition list supplies field names to assistive technology. Links have visible keyboard focus. An empty collection shows a short explanation and a link to the source.
+The Archivo and Literata WOFF2 files are the original bytes embedded in the preview. The build copies them, their SIL Open Font Licenses and the supplied `assets/findfolio-icon.svg` into `dist/assets/`. Asset URLs are relative and the page loads no external fonts or dependencies. [Archivo license](https://github.com/google/fonts/blob/main/ofl/archivo/OFL.txt) · [Literata license](https://github.com/google/fonts/blob/main/ofl/literata/OFL.txt)
 
 Notes are parsed independently with the same Markdown parser. The renderer emits paragraphs, emphasis, strong text, inline code, hard breaks and inline links. It escapes text and attribute values, shows raw HTML literally and uses only the alt text of images. A note link must pass the same absolute HTTP(S) check as a resource. Other destinations keep their label as text. Use inline links because reference definitions elsewhere in the README are unavailable to isolated notes.
 
-### Phase 4 collection controls
+### Catalogue controls
 
-Each populated page loads `collection.js` as a relative, deferred classic script so it works with both local files and static HTTP. The script builds an in-memory index from the title link, rendered notes, and escaped metadata attributes. Filter options are created as text. Filtering hides existing entries, and sorting moves those same elements so the visible order agrees with the keyboard and document order. The script makes no runtime requests for data. `resources.json` remains available as a separate build output.
+Each populated page loads `collection.js` as a relative, deferred classic script. It searches the title, destination URL, rendered notes and escaped metadata as case-insensitive substrings. Each search term must match the same entry. Category chips, type and tag selections can be combined. The shelf dims nonmatching spines while leaving them available as links. Title sorting rearranges both the shelf and catalogue, and pagination shows 12 matching finds at a time.
 
-Search uses case-insensitive substring matches across titles, resource URLs, rendered notes, categories, types and tags. Every whitespace-separated term must match somewhere in the same entry. Each select accepts one value, and selected category, type and tag values all apply together with the search. Choices come from the full collection. Entries with missing metadata remain available until a filter requires a field they lack.
+Search, filters, sort and the current page can be restored from the URL. A spine link can reveal a find off-page or clear conflicting filters to show it. Pick one for me draws from the current matches and falls back to the full collection when the result set is empty. The result count appears in a polite status region, and Clear filters restores the default state and focuses the search field. The shelf also supports touch scrolling, the wheel and Newer and Older buttons when it overflows.
 
-README order is the default. Both title sorts use English collation and retain README order for ties. The result count updates in a polite status region. Reset restores the original order, clears all filters and returns focus to the search field. The controls start hidden and appear after the script initializes. The empty collection keeps its existing message with no form. An active search or filter that matches nothing shows a separate message with recovery suggestions.
-
-Search and Filters share one row. The Filters button uses `aria-expanded` and `aria-controls` to disclose the inline panel. Closing the panel preserves selections and removes its controls from the tab order. The button counts selected categories, types and tags. Reset appears when the search field contains text, any filter is selected or the sort differs from README order.
+Without JavaScript the full catalogue stays visible, shelf links work as ordinary fragments and the interactive controls stay hidden or disabled. With JavaScript, `theme.js` follows the system until the visitor chooses a theme. Storage is optional: the page remains usable when the browser blocks it. Motion follows the system’s reduced-motion setting.
 
 ### Verification
+
+The redesign passed all 25 Node tests, collection validation, the production and fixture builds, and the Pages artifact check. The production JSON still contains the original 14 resources in README order. The asset test compares the original favicon and binary fonts to the generated bytes.
+
+Edge matched the supplied HTML’s default layout measurements at 320, 390, 768, 1,024 and 1,440 CSS pixels in both themes. Default screenshots at 390 and 1,440 pixels matched exactly. Browser checks covered filtering, sorting, paging, random selection, link fragments, keyboard navigation, Back, theme persistence and the full fallback catalogue with JavaScript disabled. The build was also checked at a simulated GitHub Pages subpath and as a directly opened file. Mobile widths were emulated.
 
 Phase 2 passed 11 automated tests on Node.js 24.22.3. Parser tests cover complete and minimal entries, empty collections, Markdown notes and ordering, source locations for malformed entries, invalid and duplicate URLs, and unrelated README sections. A CLI test checks that generation is repeatable, leaves its source intact, and preserves the previous artifact on validation failure. The actual README validated with zero resources and generated `[]`.
 
@@ -123,7 +121,7 @@ The collapsible controls passed all 21 Node tests. Edge checks at 320, 390, 768,
 
 - Parsing follows CommonMark for the documented collection grammar. GitHub-specific Markdown extensions are outside validation.
 - URL checks are syntactic. Redirects, broken links, and site-specific URL equivalence are outside the pipeline.
-- Search uses literal substrings and does not perform fuzzy matching or accent folding. Filters do not update each other’s choices. The interface does not store search, filter or sort settings in the URL or browser storage.
+- Search uses literal substrings and does not perform fuzzy matching or accent folding. Filter choices and their category counts describe the full collection.
 - The browser verification used Edge on Windows with mobile emulation. Physical devices, other browser engines and screen readers remain untested.
 - A browser extension, live hosting, custom domain configuration and publication are deferred. The GitHub Pages workflow and [deployment runbook](DEPLOYMENT.md) are ready for owner review.
 
@@ -138,4 +136,4 @@ The collapsible controls passed all 21 Node tests. Edge checks at 320, 390, 768,
 ## Open questions
 
 - Which types, categories, and tags recur in practice? Let the first entries guide the vocabulary.
-- Will individual resources need permanent site links? Decide before publishing resource-level URLs.
+- If title-based fragments need to stay stable through renames, decide how to preserve them before renaming linked entries.
