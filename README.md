@@ -122,6 +122,22 @@ An interactive platform for learning touch typing through structured lessons and
 
 A collection of customizable React components, animations and backgrounds for web development.
 
+### [Git Handbook](https://drive.google.com/file/d/1tVQawfnxLhpjCxY1rw8sq537-MedQEuq/view?usp=sharing)
+
+- **Type:** Handbook
+- **Category:** Developer Resources
+- **Tags:** git, version control, learning
+
+A handbook for learning Git and getting started with version control.
+
+### [LLM Council](https://github.com/karpathy/llm-council)
+
+- **Type:** GitHub repository
+- **Category:** Artificial Intelligence
+- **Tags:** llm, openrouter, model comparison
+
+A local web app that sends a prompt to multiple AI models through OpenRouter. The models review and rank one another’s answers, and a designated model combines them into a final response.
+
 ## Project notes
 
 The [architecture and roadmap](ARCHITECTURE.md) describe the entry format, local validation and generation commands, and plans for the site.
