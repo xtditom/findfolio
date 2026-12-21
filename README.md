@@ -10,14 +10,6 @@ The planned website is `finds.ditom.me`.
 
 ## Collection
 
-### [free-for.dev — GitHub](https://github.com/ripienaar/free-for-dev)
-
-- **Type:** GitHub repository
-- **Category:** Developer Resources
-- **Tags:** free tiers, cloud, hosting
-
-A curated collection of services offering free tiers for developers, including hosting, infrastructure, APIs and databases.
-
 ### [HyperFrames](https://github.com/heygen-com/hyperframes)
 
 - **Type:** GitHub repository
@@ -82,7 +74,7 @@ A searchable directory of student discounts, software offers, free access and cr
 
 An independent browser-game archive featuring WebAssembly ports and emulated games. Availability and licensing vary by title.
 
-### [free-for.dev — Website](https://free-for.dev/#/)
+### [free-for-dev](https://free-for.dev/#/)
 
 - **Type:** Website
 - **Category:** Developer Resources
